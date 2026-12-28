@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+asyncpg
+redis
+qdrant-client
+openai
+anthropic
+google-genai
+pydantic-settings
+sentence-transformers
