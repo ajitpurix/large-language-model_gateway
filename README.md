@@ -273,8 +273,7 @@ llm-gateway/
 ├── .github/workflows/ci.yml
 ├── .env.example
 ├── docker-compose.yml
-├── pytest.ini
-├── INTERVIEW_GUIDE.md
+├── pytest.init
 └── README.md
 ```
 
