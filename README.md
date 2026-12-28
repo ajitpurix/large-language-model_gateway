@@ -70,48 +70,6 @@ flowchart TB
     Qdrant -.->|"upsert embedding"| Logger
 ```
 
-### Request lifecycle
-
-```mermaid
-sequenceDiagram
-    participant App as Client App
-    participant GW as Gateway
-    participant Redis
-    participant Qdrant
-    participant Router as Cost Router
-    participant CB as Circuit Breaker
-    participant LLM as Provider
-    participant PG as PostgreSQL
-
-    App->>GW: POST /v1/chat/completions
-    GW->>GW: Build context key (last 3 messages)
-    GW->>GW: Detect domain (code / factual / conceptual / conversational)
-    GW->>Redis: Exact hash lookup
-    alt Redis hit
-        Redis-->>GW: Cached response
-        GW-->>App: Return (0 tokens, ~19ms avg)
-    else Redis miss
-        GW->>Qdrant: Embed key & cosine search
-        alt similarity >= domain threshold
-            Qdrant-->>GW: Cached response
-            GW-->>App: Return (0 tokens)
-        else miss
-            GW->>Router: Score complexity (1–10)
-            Router-->>GW: tier (cheap / mid / powerful)
-            GW->>CB: Get healthy provider order
-            CB-->>GW: Next closed/half-open provider
-            GW->>LLM: Forward request
-            LLM-->>GW: Response + token usage
-            GW-->>App: Return response
-            GW--)Redis: Store async (TTL by domain)
-            GW--)Qdrant: Upsert embedding async
-            GW--)PG: Insert 18-field log async
-        end
-    end
-```
-
----
-
 ## Key design choices
 
 ### 1. Context-aware cache keys
